@@ -1,0 +1,54 @@
+{
+  "name": "ai-constructor-app",
+  "version": "0.1.0",
+  "description": "The Agent App starter of the IT Kamianets AI Framework: one Angular app for the web, Android, iOS and desktop that drives an agent over its HTTP API.",
+  "license": "MIT",
+  "private": true,
+  "main": "electron/main.cjs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IT-Kamianets/ai-constructor-app.git"
+  },
+  "homepage": "https://ai.itkamianets.com/constructors/app",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test --watch=false",
+    "mock-agent": "node scripts/mock-agent.mjs",
+    "cap:sync": "npm run build && cap sync",
+    "android": "npm run cap:sync && cap open android",
+    "ios": "npm run cap:sync && cap open ios",
+    "electron": "npm run build && electron ."
+  },
+  "packageManager": "npm@11.13.0",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@capacitor/core": "^8.6.3",
+    "ai-api-schema": "github:IT-Kamianets/ai-api-schema",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
+    "electron": "^45.5.0",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  }
+}
