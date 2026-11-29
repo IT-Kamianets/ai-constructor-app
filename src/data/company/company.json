@@ -1,0 +1,12 @@
+{
+	"_id": "",
+	"name": "Agent App",
+	"title": "Agent App",
+	"description": "Chat with an AI agent on your computer: projects, sessions, tool calls and approvals.",
+	"image": "/logo.png",
+	"siteUrl": "http://localhost:4200",
+	"locale": "uk_UA",
+	"defaultSeo": {
+		"robots": "noindex, nofollow"
+	}
+}

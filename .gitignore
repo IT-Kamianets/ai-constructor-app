@@ -1,31 +1,43 @@
-# Build output
+# Compiled output
 /dist
 /tmp
 /out-tsc
-/.angular/cache
-/coverage
+/bazel-out
 
 # Node
-node_modules/
-*.log
+/node_modules
+npm-debug.log
+yarn-error.log
+pnpm-debug.log
 
-# Capacitor native build output (the projects themselves are committed)
-android/app/build/
-android/build/
-android/.gradle/
-android/local.properties
-android/capacitor-cordova-android-plugins/
-ios/App/Pods/
-ios/App/App/public/
-ios/App/build/
+# IDEs and editors
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+*.sublime-project
+.vscode/
+.history/
+.claude/
 
-# Electron packaging output
-/release
+# Angular / tooling
+/.angular/
+.sass-cache/
+/coverage
+/connect.lock
+/libpeerconnection.log
+testem.log
+/typings
+__screenshots__/
 
-# Editors and system files
-.env
+# System files
 .DS_Store
 Thumbs.db
-.idea/
-.vscode/
-__screenshots__/
+
+# The preview launch config is shared; other Claude files stay local.
+!.claude/
+.claude/*
+!.claude/launch.json

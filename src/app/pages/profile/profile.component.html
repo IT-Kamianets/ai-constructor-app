@@ -1,0 +1,148 @@
+<div class="app-page grid max-w-2xl gap-6">
+	<h1 class="text-3xl font-semibold tracking-[-0.03em] text-[var(--c-text-strong)]" translate>
+		Profile and settings
+	</h1>
+
+	@if (auth.account(); as user) {
+		<section class="app-card p-6" aria-labelledby="account-title">
+			<h2
+				id="account-title"
+				class="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--c-text-muted)]"
+				translate
+			>
+				Account
+			</h2>
+			<div class="mt-4 flex flex-wrap items-center gap-4">
+				<wavatar
+					size="large"
+					[image]="user.photoUrl || undefined"
+					[label]="user.name || user.email"
+				/>
+				<div class="min-w-0 flex-1">
+					<p class="truncate text-lg font-semibold text-[var(--c-text-strong)]">
+						{{ user.name || user.email }}
+					</p>
+					@if (user.name) {
+						<p class="truncate text-sm text-[var(--c-text)]">{{ user.email }}</p>
+					}
+					<p class="app-hint mt-1" translate>
+						Signed in with Google. Your projects are saved to this account.
+					</p>
+				</div>
+				<button
+					wbutton
+					type="secondary"
+					icon="logout"
+					[outlined]="true"
+					[loading]="signingOut()"
+					(wClick)="signOut()"
+				>
+					<span translate>Sign out</span>
+				</button>
+			</div>
+		</section>
+	}
+
+	<section class="app-card p-6" aria-labelledby="appearance-title">
+		<h2
+			id="appearance-title"
+			class="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--c-text-muted)]"
+			translate
+		>
+			Appearance
+		</h2>
+
+		<fieldset class="mt-4">
+			<legend class="text-sm font-medium text-[var(--c-text-strong)]" translate>Theme</legend>
+			<div class="mt-2 flex flex-wrap gap-2">
+				<button
+					wbutton
+					icon="light_mode"
+					[type]="mode() === 'light' ? 'primary' : 'secondary'"
+					[outlined]="mode() !== 'light'"
+					[attr.aria-pressed]="mode() === 'light'"
+					[isMultipleClicksAllowed]="true"
+					(wClick)="setMode('light')"
+				>
+					<span translate>Light</span>
+				</button>
+				<button
+					wbutton
+					icon="dark_mode"
+					[type]="mode() === 'dark' ? 'primary' : 'secondary'"
+					[outlined]="mode() !== 'dark'"
+					[attr.aria-pressed]="mode() === 'dark'"
+					[isMultipleClicksAllowed]="true"
+					(wClick)="setMode('dark')"
+				>
+					<span translate>Dark</span>
+				</button>
+			</div>
+		</fieldset>
+
+		<div class="mt-6 grid gap-2">
+			<label class="text-sm font-medium text-[var(--c-text-strong)]" for="language" translate
+				>Language</label
+			>
+			<select
+				id="language"
+				class="theme-focus min-h-11 max-w-xs rounded-[var(--radius)] border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-3 text-[var(--c-text)]"
+				(change)="setLanguage($event)"
+			>
+				@for (item of languages(); track item.code) {
+					<option [value]="item.code" [selected]="item.code === language()">
+						{{ item.nativeName }}
+					</option>
+				}
+			</select>
+		</div>
+	</section>
+
+	<section class="app-card p-6" aria-labelledby="agent-title">
+		<h2
+			id="agent-title"
+			class="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--c-text-muted)]"
+			translate
+		>
+			Agent
+		</h2>
+		@if (agent.info(); as info) {
+			<p class="mt-4 text-[var(--c-text-strong)]">
+				<span class="font-semibold">{{ info.agent.name }}</span>
+				<span class="text-sm text-[var(--c-text)]">
+					· <span class="mono">{{ info.model }}</span></span
+				>
+			</p>
+			<p class="mono mt-1 text-sm text-[var(--c-text)]">{{ agent.url() }}</p>
+		} @else if (agent.connection(); as saved) {
+			<p class="mt-4 text-sm text-[var(--c-text)]">
+				<span translate>Not connected. Saved address:</span>
+				<span class="mono">{{ saved.url }}</span>
+			</p>
+		} @else {
+			<p class="mt-4 text-sm text-[var(--c-text)]" translate>
+				No agent saved on this device.
+			</p>
+		}
+
+		<div class="mt-4 flex flex-wrap gap-3">
+			<a wbutton type="secondary" icon="cable" [outlined]="true" routerLink="/connect">
+				<span [translate]="agent.info() ? 'Change agent' : 'Connect to an agent'"></span>
+			</a>
+			@if (agent.connection()) {
+				<button wbutton type="danger" icon="key_off" [text]="true" (wClick)="forget()">
+					<span translate>Forget token on this device</span>
+				</button>
+			}
+		</div>
+		@if (forgotten()) {
+			<p class="app-hint mt-3" role="status" translate>
+				The address and token were removed from this device.
+			</p>
+		} @else {
+			<p class="app-hint mt-3" translate>
+				The token is kept on this device only and is sent only to the agent.
+			</p>
+		}
+	</section>
+</div>

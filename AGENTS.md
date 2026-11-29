@@ -1,87 +1,124 @@
-# Agent Guide: ai-constructor-app
+# Agent Guide
 
-This is the **Agent App** constructor of the IT Kamianets AI Framework (AI ITKP): the starter repository
-for apps that drive an agent over its HTTP API. One Angular project ships to the web, to Android and iOS
-with Capacitor, and to Windows, macOS and Linux with Electron. The agent itself runs elsewhere, usually
-on the user's computer.
+This is the **Agent App** constructor of the IT Kamianets AI Framework (AI ITKP): the starter
+repository for an app that drives an agent over its HTTP API. Clone it under your app's name and build
+from here. The agent itself runs elsewhere, usually on the user's computer; the app talks to it only
+through the [`ai-api-schema`](https://github.com/IT-Kamianets/ai-api-schema) contract.
 
-- Constructor page: https://ai.itkamianets.com/constructors/app
-- Architecture (apps and the HTTP API): https://ai.itkamianets.com/docs/architecture
-- Security: https://ai.itkamianets.com/docs/security
-- The contract: https://ai.itkamianets.com/packages/ai-api-schema
+The app is built on the [ngx-default](https://github.com/IT-Kamianets/ngx-default) template and its
+`@wawjs/*` packages, like the framework sites. It is an **app behind a Google sign-in**, not a
+prerendered marketing site: see "Differences from the ngx-default template" below.
 
-Status: 0.1.0, first working starter, built against `ai-api-schema` 0.1. Connect, sessions and a
-streaming chat with tool calls, approvals, stop and errors work; Android is added with Capacitor, iOS is
-configured, Electron opens the built app. Checked against `scripts/mock-agent.mjs`, not yet against a
-live `ai-core` agent with a model.
+Status: 0.2.0, built against `ai-api-schema` 0.1. Web only for now; Capacitor (Android, iOS) and
+Electron (desktop) come later.
 
-## Layout
+## Quick Reference
+
+- Stack: Angular 22, TypeScript 6, Tailwind CSS, SCSS, `@wawjs/ngx-core`, `ngx-translate`, `ngx-ui`,
+  `ngx-default`, Firebase (Auth and Firestore)
+- `npm start` (http://localhost:4200), `npm run build` (output in `dist/app/browser`), `npm test`
+  (Vitest, node), `npm run mock-agent`
+- App identity: `src/data/company/company.json` (name, description), `src/environments/environment.prod.ts`
+  (`appId`, `defaultAgentUrl`, languages, Firebase web config), `src/index.html`, `src/assets/logo.png`
+
+## Pages
+
+| Route | Page | Guards |
+|---|---|---|
+| `/auth` | Sign in with Google (Firebase Auth popup). Goes back to `?next=` after sign-in. | signed out |
+| `/connect` | Agent address and token, checked with `GET /v1/info`; shows the agent, model and tools. | signed in |
+| `/projects` | The user's projects for the connected agent, with their sessions; new project, rename, delete, new session in a project, move a session between projects; sessions in no project are listed under "Not in a project". | signed in, connected |
+| `/session/:id` | The chat: streamed replies, tool calls, approvals (Deny, Always for this session, Approve), Stop (or Esc), queued messages. | signed in, connected |
+| `/profile` | Google account and sign out; theme and language; the agent connection and "forget token". | signed in |
+
+`/` goes to `/projects`. The 0.1 addresses still work: `/sessions` redirects to `/projects`, and
+`/sessions/:id` to `/session/:id`.
+
+## Where things live
 
 | Path | Contents |
 |---|---|
-| `src/app/core/sse.ts` | `SseParser`, `readSse`: reads `data:` lines from a fetch body stream. |
-| `src/app/core/validate.ts` | `checkEvent`, `checkResponse`, `checkSchemaVersion`: cheap checks read from the schema. |
-| `src/app/core/agent-client.ts` | `AgentClient` (typed methods for every endpoint), `AgentApiError`, `normalizeUrl`. Pure TS, injectable fetch. |
-| `src/app/core/transcript.ts` | Pure functions that turn saved messages and streamed events into chat items. |
-| `src/app/core/agent.service.ts` | `AgentService` (`@Service`): the saved connection (localStorage), agent info, the client. |
-| `src/app/connect/` | Connect screen (Signal Forms) and the connected agent's details. |
-| `src/app/sessions/` | Sessions list and New session. |
-| `src/app/chat/` | Chat: streaming, tool calls, approval card, stop, queued message. |
-| `src/app/ui/icon.ts` | Feather icons, inlined as constant SVG markup. |
-| `src/styles.css` | Tokens (Slate design system of Better Design, light and dark) and `ds-*` components. |
-| `android/` | Capacitor Android project (cleartext http allowed for local agents). |
-| `capacitor.config.ts` | App id, name, `webDir` = `dist/ai-constructor-app/browser`. |
-| `electron/main.cjs` | Desktop shell: `loadFile`, `contextIsolation` on, `nodeIntegration` off, sandbox on. |
-| `scripts/mock-agent.mjs` | Development-only mock agent (node:http) with a scripted turn. |
-| `.claude/launch.json` | Dev server and mock agent entries for the preview tools. |
-| `.github/workflows/ci.yml` | Install (no Electron binary), build and test on push to `master` and on pull requests. |
+| `src/app/feature/agent/` | `AgentClient` (typed HTTP and SSE client of the API), the SSE parser, schema checks (`validate.ts`), the transcript model, `AgentService` and `connectedGuard`. Framework-free and unit tested. |
+| `src/app/feature/auth/` | Firebase loading (`firebase.ts`), `AuthService` (Google sign-in), `signedInGuard` and `signedOutGuard`. |
+| `src/app/feature/projects/` | `ProjectsService` (Firestore, live), the `Project` type, `groupSessions` (tested). |
+| `src/app/pages/` | One folder per page. |
+| `src/app/layouts/topbar/` | The top bar: brand, Projects, the connected agent, language, theme, the account avatar. |
+| `src/i18n/ua.json` | Ukrainian for every English source string. |
+| `scripts/mock-agent.mjs` | A scripted agent for development. Never ship it or point users at it. |
 
-## How the client follows ai-api-schema
+## Data and security rules
 
-- Types come from the package (`github:IT-Kamianets/ai-api-schema`, not on npm): `AgentInfo`, `Session`,
-  `SessionList`, `Event`, `Approval` and the request bodies. Never redefine them in the app.
-- Every JSON response passes `checkResponse` (object with a compatible `schemaVersion`). The connect
-  screen refuses an agent when `isCompatible(info.schemaVersion)` is false.
-- Every streamed event passes `checkEvent`: a `type` the schema defines, a compatible `schemaVersion`,
-  the fields the schema requires for that type (read from `schemas['event.json'].$defs`) and an integer
-  `seq`. A full Ajv validation is left out to keep the bundle small; add it in the client if needed.
-- The message stream is read from the fetch body (EventSource cannot POST or send headers). The client
-  stops after `done`. Leaving the chat screen aborts the fetch, which makes `ai-core` stop the turn.
-- Errors: HTTP errors become `AgentApiError` with the `ErrorResponse` code; 401 asks for the token again;
-  a network failure says to check that the agent runs and allows the app's origin.
-- The agent runs one turn per session (`409 busy`), so a message written during a turn is queued in the
-  app and sent when the turn ends; after Stop it goes back to the composer.
-
-## Stack and commands
-
-- Angular 22 (created with Angular CLI 22.3 `ng new`), standalone components, signals, zoneless,
-  OnPush by default, Signal Forms, native control flow, hash routing (works from `file://`), no SSR.
-- `npm start`, `npm run build`, `npm test` (Vitest in jsdom through `ng test`, no browser download).
-- `npm run mock-agent`, `npm run cap:sync`, `npm run android`, `npm run ios`, `npm run electron`.
-- Install with `ELECTRON_SKIP_BINARY_DOWNLOAD=1` when Electron is not needed (CI does).
-
-## Rules
-
+- **Projects** are stored in the shared Web Art Work Firebase project at
+  `agentApps/{appId}/users/{uid}/projects/{projectId}` with `name`, `agentUrl`, `sessionIds`,
+  `createdAt`, `updatedAt`. The rules (in the `webart.work` repository, `firestore.rules`) let each
+  Google account read and write only its own projects and check every field. A new field needs a rule
+  change first.
+- The agent API has no projects: a project is the app's grouping of session ids for one agent address.
+  Deleting a project never deletes sessions; they show under "Not in a project".
+- **The agent token never leaves the device.** It is stored in this device's `localStorage` (key
+  `<appId>.connection`, wrapped in try/catch) and sent only to the agent. Never write it to Firestore
+  or anywhere else.
 - Build against the `ai-api-schema` contract, not against agent internals. Change the schema first,
   then `ai-core`, then this app.
 - Keep privileged work out of the app: files, installation and editors run on the agent host only.
-- Never store or forward agent-host secrets. The only stored value is the app token, in this device's
-  localStorage, wrapped in try/catch.
-- Pairing and remote access are open security questions in the framework. The `ai-core` HTTP API listens
-  on the agent's computer only by default; do not invent a pairing scheme as if it were final.
-- UI: use the tokens and `ds-*` classes in `src/styles.css`, keep WCAG AA contrast in both themes,
-  keyboard access, 44px touch targets on touch screens, and phone width.
-- `scripts/mock-agent.mjs` is a development aid; never ship it or point users at it.
+- Pairing and remote access are open security questions of the framework. The `ai-core` HTTP API
+  listens on the agent's computer only by default; do not invent a pairing scheme as if it were final.
+- In a browser the agent must allow the app's origin: `agent.serve({ corsOrigins: ['http://localhost:4200'] })`.
+
+## Start an app from this starter
+
+1. Clone under your app's name; set `name` in `package.json`.
+2. Rebrand: `company.json` (name, description, `siteUrl` once deployed), `index.html` (title,
+   description), `src/assets/logo.png` and `favicon.png`.
+3. Set `appId` in `environment.prod.ts` to your app's id (lowercase, dashes). It keeps your app's
+   projects apart from other apps in the shared Firestore. To use your own Firebase project instead,
+   replace the `firebase` config and copy the `agentApps` rule.
+4. Set `defaultAgentUrl` to your agent's usual address.
+5. Add the screens your agent needs; keep the chat, approvals and stop flow.
+
+## Package guidance
+
+Read the `@wawjs` guides before changing code that uses them:
+
+- `node_modules/@wawjs/ngx-default/ai/onboarding.md`, then `architecture.md` and `code-style.md`
+- `node_modules/@wawjs/ngx-core/AI.md`, `node_modules/@wawjs/ngx-translate/AI.md`,
+  `node_modules/@wawjs/ngx-ui/AI.md`
+
+Angular conventions from the template apply: standalone components, OnPush by default (never set it),
+`@Service()` for root services, signals and `computed()`, Signal Forms (`@angular/forms/signals`),
+native control flow, `inject()`, Tailwind first with theme tokens from `src/styles/_theme.scss`.
+
+UI: use `@wawjs/ngx-ui` pieces (`button[wbutton]`, `<winput>`, `<wavatar>`, `ConfirmService`) before
+one-off equivalents. `wbutton` is a submit button by default: inside a form, give every other button
+`[disableSubmit]="true"`. Keep WCAG AA contrast in both themes, keyboard access, 44px touch targets
+and phone width.
+
+## Differences from the ngx-default template
+
+- **No SSR or prerender**: there is nothing public to prerender behind a sign-in, and Capacitor and
+  Electron need a plain browser build. `server.ts`, `main.server.ts`, `@angular/ssr`, Express and the
+  SEO generator are removed. Pages are `noindex, nofollow`.
+- **Startup screen on every start** (`data-startup="always"`): it waits for Firebase to report the
+  signed-in user (`provideStartupTask('auth', ...)`), so guards never flash the sign-in page.
+- **Translations** follow the AI site: English source text in templates, Ukrainian bundled as an
+  object map in `src/i18n/ua.json` (`provideTranslate({ translations: { ua, en: {} } })`), languages
+  `ua` (default) and `en`. Every new string gets its Ukrainian text in the same change.
+- **Icons**: `@wawjs/ngx-ui` uses the "Material Icons" family; `styles.scss` serves it from the bundled
+  `material-symbols-outlined.woff2`, so icons work offline.
+- No footer and no landing page: the app opens on the projects page.
+
+## Deploying
+
+Any static host works: serve `dist/app/browser` with every unknown path answered by `index.html`
+(on GitHub Pages copy `index.html` to `404.html`). Add the domain to Firebase Auth authorized domains
+and to the agent's `corsOrigins`.
 
 ## Next steps
 
-- Check the app against a live `ai-core` agent with a model, on every platform.
-- Electron: serve the app from a custom `app://` protocol instead of `file://`, so the agent does not
-  need the `null` origin; add packaging (electron-builder) and icons.
-- iOS: run `npx cap add ios` on macOS and commit the project.
-- Render Markdown in replies; show token usage from `done` events; session titles and deletion once the
-  schema has them.
-- Align with the `@wawjs/ngx-default` template used by the framework sites, if it adds shared pieces.
+- Check the app against a live `ai-core` agent with a model, signed in, end to end.
+- Capacitor (Android, iOS) and Electron (desktop, served from an `app://` protocol, not `file://`).
+- Render Markdown in replies; show token usage from `done` events; session titles and deletion once
+  the schema has them.
 - Pairing (how an app gets the token) once the framework answers the security questions.
 
 ## Writing and commits

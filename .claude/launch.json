@@ -1,17 +1,17 @@
 {
-  "version": "0.0.1",
-  "configurations": [
-    {
-      "name": "app",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["ng", "serve", "--port", "4200"],
-      "port": 4200
-    },
-    {
-      "name": "mock-agent",
-      "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/mock-agent.mjs"],
-      "port": 53011
-    }
-  ]
+	"version": "0.0.1",
+	"configurations": [
+		{
+			"name": "app",
+			"runtimeExecutable": "npx",
+			"runtimeArgs": ["ng", "serve", "--port", "4200"],
+			"port": 4200
+		},
+		{
+			"name": "mock-agent",
+			"runtimeExecutable": "node",
+			"runtimeArgs": ["scripts/mock-agent.mjs"],
+			"port": 53011
+		}
+	]
 }

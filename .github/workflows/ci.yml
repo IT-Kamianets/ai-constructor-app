@@ -8,9 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      # Electron is only needed to run the desktop shell, not to build or test the app.
-      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -18,5 +15,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm rebuild lightningcss
       - run: npm run build
       - run: npm test
