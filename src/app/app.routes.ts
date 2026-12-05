@@ -1,8 +1,8 @@
 import { Routes } from '@angular/router';
+import { aiConnectedGuard } from '@wawjs/ai-ngx';
 import { buildRouteMeta } from '@wawjs/ngx-default';
 import { signedInGuard, signedOutGuard } from './feature/auth/auth.guards';
 import { companyProfile } from './feature/company/company.data';
-import { connectedGuard } from './temporary/ai-connected.guard';
 
 // Titles and descriptions are SEO text, written in the default language (Ukrainian).
 const PRIVATE = 'noindex, nofollow';
@@ -45,14 +45,14 @@ export const routes: Routes = [
 	{
 		path: 'projects',
 		data: { meta: { title: 'Проєкти', robots: PRIVATE } },
-		canActivate: [signedInGuard, connectedGuard],
+		canActivate: [signedInGuard, aiConnectedGuard],
 		loadComponent: () =>
 			import('./pages/projects/projects.component').then((m) => m.ProjectsComponent),
 	},
 	{
 		path: 'session/:id',
 		data: { meta: { title: 'Сесія', robots: PRIVATE } },
-		canActivate: [signedInGuard, connectedGuard],
+		canActivate: [signedInGuard, aiConnectedGuard],
 		loadComponent: () =>
 			import('./pages/session/session.component').then((m) => m.SessionComponent),
 	},

@@ -16,8 +16,8 @@ pages**. Built on the full [ngx-default](https://github.com/IT-Kamianets/ngx-def
 landing, sign-in and not-found pages are prerendered with their SEO tags; every page behind the sign-in
 renders in the browser only (`RenderMode.Client`, served from `index.csr.html`) and is `noindex`.
 
-Status: 0.3.0, for `ai-api-schema` 0.2 (`@wawjs/ai-ngx` 0.1, `@wawjs/ai-client` 0.1). Web only for
-now; Capacitor (Android, iOS) and Electron (desktop) come later.
+Status: 0.3.0, for `ai-api-schema` 0.2 (`@wawjs/ai-ngx` 0.1.1, `@wawjs/ai-client` 0.1). Web only
+for now; Capacitor (Android, iOS) and Electron (desktop) come later.
 
 ## Quick Reference
 
@@ -53,7 +53,6 @@ now; Capacitor (Android, iOS) and Electron (desktop) come later.
 | `src/app/feature/settings/` | Theme and language per account: `settings.api.ts` (Firestore), `SettingsService` (applies the account's values, saves changes), `settings.utils.ts` (tested). |
 | `src/app/feature/saved-agents/` | Agent addresses per account: `saved-agents.api.ts` (Firestore), `SavedAgentsService`, `saved-agents.utils.ts` (ids, normalizing, tested). |
 | `src/app/feature/company/` | The company profile from `company.json` and the head tags and JSON-LD it writes (template code). |
-| `src/app/temporary/` | Workarounds for package bugs, each with a note; remove when the package is fixed. |
 | `src/app/shared/translate/` | The `tr` pipe: translates during prerender too (see Translations). |
 | `src/app/pages/`, `src/app/layouts/` | One folder per page; the top bar and the footer of the public pages. |
 | `src/app/app.routes.server.ts` | Which routes are prerendered and which render in the browser. |
@@ -135,8 +134,6 @@ check 375 px width (no horizontal scroll) and desktop.
 
 ## Known package gaps (worked around here)
 
-- `aiConnectedGuard` (ai-ngx 0.1.0) calls `inject(Router)` after an `await` and fails with NG0203 when
-  there is no live connection; `src/app/temporary/ai-connected.guard.ts` is a fixed copy.
 - `<ai-connect>` fills its form once and has no input for the address; the connect page re-creates it
   when the connection changes and asks for a saved address's token in its own small form.
 - The `translate` directive of `@wawjs/ngx-translate` does nothing during prerender; the `tr` pipe is used
