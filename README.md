@@ -3,25 +3,27 @@
 The **Agent App** starter of the [IT Kamianets AI Framework](https://ai.itkamianets.com) (AI ITKP):
 start here to build an app that drives an AI agent over its HTTP API.
 
-> Status: **0.2.0**. Built on the [ngx-default](https://github.com/IT-Kamianets/ngx-default) template.
-> Google sign-in, projects saved to the account, and a streaming chat with tool calls and approvals,
-> against the [`ai-api-schema`](https://github.com/IT-Kamianets/ai-api-schema) 0.1 contract. Web only
-> for now; phone and desktop builds come later. See [AGENTS.md](AGENTS.md).
+> Status: **0.3.0**. Built on the full [ngx-default](https://github.com/IT-Kamianets/ngx-default)
+> template with a prerendered landing page, Google sign-in, settings that follow the account, and the
+> chat from [`@wawjs/ai-ngx`](https://github.com/IT-Kamianets/ai-ngx), against the
+> [`ai-api-schema`](https://github.com/IT-Kamianets/ai-api-schema) 0.2 contract. Web only for now;
+> phone and desktop builds come later. See [AGENTS.md](AGENTS.md).
 
 ## What the app does
 
-- **Sign in** with Google. Projects are saved to the account, so they follow the user to every device.
-- **Connect**: enter the agent address and the token it printed. The app calls `GET /v1/info`, shows
-  the agent, its model and its tools, and refuses an agent whose `schemaVersion` it does not speak.
-  The token stays on this device.
-- **Projects**: group the agent's sessions the way you work. Create, rename and delete projects, start
-  a session in a project, move sessions between projects. Sessions started elsewhere show under
-  "Not in a project".
-- **Session**: send a message and watch the turn stream in: reply text, tool calls, results, errors,
-  and an approval card for tools that change something (**Deny**, **Always for this session**,
-  **Approve**). **Stop** (or Esc) cancels the turn. A message written while a turn runs waits for it.
-- **Profile and settings**: the Google account and sign out, theme, language, and the agent
-  connection.
+The agent does the work and keeps the data; the app shows it.
+
+- **Landing page**: public and prerendered with its SEO tags, sitemap and social image.
+- **Sign in** with Google. Theme, language and your agent addresses are saved to the account, so they
+  follow you to every device. Tokens are never saved to the account.
+- **Connect**: enter the agent address and the token it printed, or pick a saved address. The app calls
+  `GET /v1/info` and shows the agent, its model and its tools. The token stays on this device.
+- **Projects**: the agent's projects and sessions. Create, rename and delete projects, start sessions,
+  move sessions between projects.
+- **Session**: send a message and watch the turn stream in: reply text, tool calls, results, and an
+  approval card for tools that change something (Deny, Always for this session, Approve). Stop cancels
+  the turn.
+- **Profile**: the Google account and sign out, theme, language, and this device's agent connection.
 
 ## Start
 
@@ -34,32 +36,33 @@ npm start            # http://localhost:4200
 ```
 
 Then follow "Start an app from this starter" in [AGENTS.md](AGENTS.md): rebrand, set your `appId`,
-add your screens.
+domain and social image, add your screens.
 
 ## Connect to an agent
 
-An agent built on [`ai-core`](https://github.com/IT-Kamianets/ai-core) serves the API with
-`agent.serve()`. A browser only lets the app call it when the agent allows the app's origin:
+Any agent built on [`ai-core`](https://github.com/IT-Kamianets/ai-core) serves the API. An agent made
+from [`ai-constructor-cli`](https://github.com/IT-Kamianets/ai-constructor-cli) starts it with
+`my-agent --serve` (port 53011, prints the token) and allows the app's origin with `--cors`.
 
-```ts
-const server = await agent.serve({ port: 53011, corsOrigins: ['http://localhost:4200'] });
-console.log(server.url, server.token);
-```
-
-Paste `server.url` and `server.token` into the connect screen.
-
-No agent at hand? `npm run mock-agent` starts a scripted mock on `http://127.0.0.1:53011` with the
-token `dev-token`, allowed from `http://localhost:4200`. It streams a turn with a tool call and an
-approval request; a message containing "fail" makes the tool fail. It is a development aid only.
+No agent at hand? `npm run dev-agent` starts a scripted development agent on
+`http://127.0.0.1:53011` with the token `dev-token`, allowed from `http://localhost:4200`. It is a real
+`ai-core` agent with a scripted model: projects, sessions, streaming and approvals work, and nothing needs
+a key. A message with "note" asks for approval; "fail" makes the tool fail. Development only.
 
 ## Scripts
 
 | Command | What it does |
 |---|---|
 | `npm start` | Dev server on http://localhost:4200. |
-| `npm run build` | Production build in `dist/app/browser`. |
-| `npm test` | Unit tests of the agent client, the transcript model and project grouping (Vitest). |
-| `npm run mock-agent` | The scripted development agent. |
+| `npm run build` | Production build: prerendered pages, the browser shell, `sitemap.xml` and `robots.txt` in `dist/app/browser`. |
+| `npm test` | Unit tests: settings and saved addresses logic, translations (Vitest). |
+| `npm run dev-agent` | The scripted development agent. |
+
+## Deploy
+
+Set your domain in `CNAME` and `siteUrl` in `src/data/company/company.json`; the deploy workflow then
+publishes to GitHub Pages on every push to `master`. Add the domain to Firebase Auth authorized domains
+and to your agent's CORS origins.
 
 ## License
 

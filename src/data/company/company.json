@@ -1,12 +1,23 @@
 {
 	"_id": "",
 	"name": "Agent App",
-	"title": "Agent App",
-	"description": "Chat with an AI agent on your computer: projects, sessions, tool calls and approvals.",
+	"title": "Agent App: чат з AI-агентом на вашому комп'ютері",
+	"description": "Agent App підключається до AI-агента на вашому комп'ютері чи сервері: проєкти й сесії агента, потоковий чат, виклики інструментів і ваші підтвердження. Вхід через Google, налаштування на кожному пристрої.",
 	"image": "/logo.png",
-	"siteUrl": "http://localhost:4200",
+	"logo": "/logo.png",
+	"siteUrl": "https://agent-app.example.com",
 	"locale": "uk_UA",
 	"defaultSeo": {
-		"robots": "noindex, nofollow"
+		"image": "/images/social.png",
+		"twitterCard": "summary_large_image",
+		"robots": "index, follow, max-image-preview:large"
+	},
+	"structuredData": {
+		"type": "WebApplication",
+		"custom": {
+			"applicationCategory": "DeveloperApplication",
+			"operatingSystem": "Web",
+			"isAccessibleForFree": true
+		}
 	}
 }

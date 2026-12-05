@@ -1,7 +1,7 @@
 {
 	"name": "ai-constructor-app",
-	"version": "0.2.0",
-	"description": "The Agent App starter of the IT Kamianets AI Framework: an Angular app on the ngx-default template that drives an agent over its HTTP API.",
+	"version": "0.3.0",
+	"description": "The Agent App starter of the IT Kamianets AI Framework: an Angular app on the ngx-default template with a prerendered landing, Google sign-in and the agent chat from @wawjs/ai-ngx.",
 	"license": "MIT",
 	"private": true,
 	"repository": {
@@ -14,9 +14,9 @@
 	},
 	"scripts": {
 		"start": "ng serve",
-		"build": "ng build --configuration=production",
+		"build": "ng build --configuration=production && node tools/seo/generate-static-seo.mjs",
 		"test": "vitest run",
-		"mock-agent": "node scripts/mock-agent.mjs"
+		"dev-agent": "node scripts/dev-agent.mjs"
 	},
 	"dependencies": {
 		"@angular/common": "22.3.0",
@@ -24,12 +24,16 @@
 		"@angular/core": "22.3.0",
 		"@angular/forms": "22.3.0",
 		"@angular/platform-browser": "22.3.0",
+		"@angular/platform-server": "22.3.0",
 		"@angular/router": "22.3.0",
-		"@wawjs/ai-api-schema": "^0.1.0",
+		"@angular/ssr": "22.3.0",
+		"@wawjs/ai-client": "^0.1.0",
+		"@wawjs/ai-ngx": "^0.1.0",
 		"@wawjs/ngx-core": "22.0.17",
 		"@wawjs/ngx-default": "22.0.5",
 		"@wawjs/ngx-translate": "22.0.17",
 		"@wawjs/ngx-ui": "22.0.17",
+		"express": "5.3.0",
 		"firebase": "^13.4.0",
 		"rxjs": "7.8.2",
 		"tslib": "2.9.1"
@@ -39,7 +43,9 @@
 		"@angular/cli": "22.3.0",
 		"@angular/compiler-cli": "22.3.0",
 		"@tailwindcss/postcss": "4.3.5",
+		"@types/express": "5.0.6",
 		"@types/node": "24.19.2",
+		"@wawjs/ai-core": "^0.4.0",
 		"postcss": "8.5.33",
 		"prettier": "3.10.1",
 		"tailwindcss": "4.3.5",
