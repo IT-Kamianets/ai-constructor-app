@@ -1,9 +1,12 @@
 # Agent Guide
 
 This is the **Agent App** constructor of the IT Kamianets AI Framework (AI ITKP): the starter
-repository for an app that drives an agent over its HTTP API. Clone it under your app's name and build
-from here. The agent runs elsewhere (the user's computer or a server); the app talks to it only through
-the [`ai-api-schema`](https://github.com/IT-Kamianets/ai-api-schema) contract.
+repository for an app that drives agents over their HTTP API. Clone it under your app's name and build
+from here. The app talks to agents only through the
+[`ai-api-schema`](https://github.com/IT-Kamianets/ai-api-schema) contract. In the desktop app (Electron)
+it is also the agents' host: [`@wawjs/ai-host`](https://github.com/IT-Kamianets/ai-host) installs agent
+CLIs from npm and runs them on this computer, and installs Ollama and its models. (The Agent Server
+constructor is retired; this replaces it.)
 
 **The principle: all logic lives in the agent; the app only uses it through the agent API.** Projects,
 sessions, tools and approvals belong to the agent. The app shows them with the shared components of
@@ -16,8 +19,10 @@ pages**. Built on the full [ngx-default](https://github.com/IT-Kamianets/ngx-def
 landing, sign-in and not-found pages are prerendered with their SEO tags; every page behind the sign-in
 renders in the browser only (`RenderMode.Client`, served from `index.csr.html`) and is `noindex`.
 
-Status: 0.3.0, for `ai-api-schema` 0.2 (`@wawjs/ai-ngx` 0.1.1, `@wawjs/ai-client` 0.1). Web only
-for now; Capacitor (Android, iOS) and Electron (desktop) come later.
+Status: 0.4.0, for `ai-api-schema` 0.2 (`@wawjs/ai-ngx` 0.1.2, `@wawjs/ai-client` 0.1.1,
+`@wawjs/ai-host` 0.1.3). Web and desktop (Electron, `electron/`); Capacitor Android and iOS come later.
+0.4.0: the agent and the model of new sessions are chosen in settings, and the desktop app hosts agents
+and local models (`/computer`).
 
 ## Quick Reference
 
@@ -39,17 +44,22 @@ for now; Capacitor (Android, iOS) and Electron (desktop) come later.
 |---|---|---|---|
 | `/` | Landing: what the app does, how it works, Get started. | prerendered, indexed | none |
 | `/auth` | Sign in with Google (Firebase Auth popup). Goes back to `?next=` after sign-in. | prerendered, `noindex` | signed out |
-| `/connect` | `<ai-connect>` (address and token, then the agent card) plus the account's saved agent addresses: connect with this device's token or paste one, remove. | browser | signed in |
-| `/projects` | `<ai-projects>`: the agent's projects and sessions (create, rename, delete, new session, move). | browser | signed in, connected |
+| `/connect` | In the desktop app, the agents running on this computer first (Use, no token to paste); `<ai-connect>` (address and token, then the agent card) plus the account's saved agent addresses: connect with this device's token or paste one, remove. | browser | signed in |
+| `/desktop-auth` | Opened in the system browser by the desktop app: Google sign-in, then the tokens go back to the app's server on `127.0.0.1`. | browser, `noindex` | none |
+| `/projects` | `<ai-projects>`: the agent's projects and sessions (create, rename, delete, new session, move); new sessions run on the model chosen in settings. | browser | signed in, connected |
 | `/session/:id` | `<ai-chat>`: streamed replies, tool calls, approvals, Stop. | browser | signed in, connected |
-| `/profile` | Google account and sign out; theme and language (synced to the account); this device's agent connection and "forget token". | browser | signed in |
+| `/computer` | Desktop app only (`HostService.available`): agents on this computer (install from the catalog or npm, start, stop, update, remove, provider, Ollama address, API keys, autostart, log) and Ollama (install, start, downloaded and recommended models, downloads with progress). The top bar links it in the desktop app. | browser | signed in |
+| `/profile` | Google account and sign out; theme and language (synced to the account); the agent to work with (agents this desktop app runs, or the current connection) and the model for new sessions (from the agent's `GET /v1/models`); "forget token". | browser | signed in |
 | `/404`, `**` | Not found. | prerendered, `noindex` | none |
 
 ## Where things live
 
 | Path | Contents |
 |---|---|
-| `src/app/feature/auth/` | Firebase loading (`firebase.ts`), `AuthService` (Google sign-in; nothing during prerender), `signedInGuard`, `signedOutGuard`. |
+| `src/app/feature/auth/` | Firebase loading (`firebase.ts`), `AuthService` (Google sign-in; nothing during prerender), `signedInGuard`, `signedOutGuard`, `desktop-google-auth.ts` (sign-in for the desktop app). |
+| `src/app/feature/host/` | `HostService`: `@wawjs/ai-host` for the pages (agents, catalog, Ollama, downloads, busy and error signals); `available` is false in a browser. |
+| `src/app/feature/choice/` | `ChoiceService`: the agents to switch to, the agent's models and the chosen model (per agent address, this device); `choice.utils.ts` (tested). |
+| `electron/` | The desktop app on `@capawesome/capacitor-electron`: `main.ts` (window, Google sign-in in the system browser, auto-update), `capacitor.electron.config.ts` (window, CSP with `127.0.0.1`), `electron-builder.config.js` (installers, GitHub Releases). `capacitor sync` finds the `AiHost` plugin in the app's dependencies. |
 | `src/app/feature/settings/` | Theme and language per account: `settings.api.ts` (Firestore), `SettingsService` (applies the account's values, saves changes), `settings.utils.ts` (tested). |
 | `src/app/feature/saved-agents/` | Agent addresses per account: `saved-agents.api.ts` (Firestore), `SavedAgentsService`, `saved-agents.utils.ts` (ids, normalizing, tested). |
 | `src/app/feature/company/` | The company profile from `company.json` and the head tags and JSON-LD it writes (template code). |
@@ -70,6 +80,11 @@ for now; Capacitor (Android, iOS) and Electron (desktop) come later.
     new field needs a rule change first. The old `projects` rule stays for apps before 0.3.
 - **Projects and sessions belong to the agent** (`/v1/projects`, `/v1/sessions`). The app never stores
   them.
+- **The chosen model** is kept per agent address in this device's `localStorage` (`<appId>.models`); new
+  sessions send it as `model`. The list comes from the agent, never from the app.
+- **Agents on this computer** (desktop app) are installed under the app's user data folder (`ai-host`),
+  listen on `127.0.0.1` only and allow the app's origin (`capacitor-electron://localhost`). Their tokens
+  and API keys stay on this computer; the app gets tokens to connect and never reads keys back.
 - **The agent token never leaves the device.** `AiAgentStore` keeps the one connection (address and
   token) in this device's `localStorage` (key `<appId>.connection`) and sends the token only to the
   agent. Saved addresses in Firestore never carry a token; on another device the user pastes it once.
@@ -107,6 +122,18 @@ applied (`provideStartupTask('settings')`, at most 3 s), so guards never flash t
    own Firebase project, replace the `firebase` config and copy the `agentApps` rules.
 4. Set `defaultAgentUrl` and the start hint on the connect page (`my-agent --serve`).
 5. Add the screens your agent needs; keep the chat, approvals and stop flow from `@wawjs/ai-ngx`.
+
+## Desktop app
+
+- `npm run electron:install` once (Electron and electron-builder in `electron/`), then
+  `npm run electron:dev` (the dev server in Electron with live reload) or `npm run electron:run`.
+- `npm run electron:pack` (or `:win`, `:mac`, `:linux`) builds installers in `electron/dist`;
+  `.github/workflows/electron-release.yml` builds them on a `v*` tag matching `electron/package.json` and
+  publishes a GitHub release that installed apps update from.
+- Rebrand: `capacitor.config.ts` (`appId`, `appName`), `electron/electron-builder.config.js` (`appId`,
+  `productName`, `artifactName`, `publish`), `electron/package.json`, `electron/assets/icon.png` (1024 x
+  1024) and `splash.html`.
+- Installing agents needs npm from Node.js 24 on the computer; the page says so when it is missing.
 
 ## Developing against an agent
 

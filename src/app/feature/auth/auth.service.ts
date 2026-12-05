@@ -1,6 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { computed, inject, PLATFORM_ID, Service, signal } from '@angular/core';
 import type { Auth, User } from 'firebase/auth';
+import { desktopGoogleTokens, isDesktopApp } from './desktop-google-auth';
 import { getFirebaseApp } from './firebase';
 
 /** What the app shows of the signed-in Google account. */
@@ -58,9 +59,20 @@ export class AuthService {
 
 		try {
 			await this._ready;
-			const { GoogleAuthProvider, signInWithPopup } = await import('firebase/auth');
+			const { GoogleAuthProvider, signInWithCredential, signInWithPopup } =
+				await import('firebase/auth');
 
-			await signInWithPopup(this._auth!, new GoogleAuthProvider());
+			if (isDesktopApp()) {
+				// The pop-up does not work in the desktop app: Google sign-in runs in the system browser.
+				const { idToken, accessToken } = await desktopGoogleTokens();
+
+				await signInWithCredential(
+					this._auth!,
+					GoogleAuthProvider.credential(idToken ?? null, accessToken ?? null),
+				);
+			} else {
+				await signInWithPopup(this._auth!, new GoogleAuthProvider());
+			}
 
 			return true;
 		} catch (error) {

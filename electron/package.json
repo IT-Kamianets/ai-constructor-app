@@ -1,0 +1,34 @@
+{
+  "name": "agent-app-electron",
+  "productName": "Agent App",
+  "private": true,
+  "version": "0.1.0",
+  "description": "The Agent App desktop app: the agent chat, and a host that installs and runs agents and local models.",
+  "main": "build/main.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "electron .",
+    "pack": "npm run build && capacitor-electron vendor && electron-builder --config electron-builder.config.js --publish never",
+    "pack:win": "npm run build && capacitor-electron vendor && electron-builder --config electron-builder.config.js --win --publish never",
+    "pack:mac": "npm run build && capacitor-electron vendor && electron-builder --config electron-builder.config.js --mac --publish never",
+    "pack:linux": "npm run build && capacitor-electron vendor && electron-builder --config electron-builder.config.js --linux --publish never",
+    "release": "npm run build && capacitor-electron vendor && electron-builder --config electron-builder.config.js --publish always"
+  },
+  "devDependencies": {
+    "electron": "^43.0.0",
+    "electron-builder": "^26.0.12",
+    "typescript": "^5.5.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "author": {
+    "name": "IT Kamianets",
+    "email": "info@webart.work"
+  },
+  "homepage": "https://ai.itkamianets.com/constructors/app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/IT-Kamianets/ai-constructor-app.git"
+  }
+}

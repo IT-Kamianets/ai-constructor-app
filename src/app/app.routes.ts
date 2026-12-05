@@ -36,6 +36,15 @@ export const routes: Routes = [
 		loadComponent: () => import('./pages/auth/auth.component').then((m) => m.AuthComponent),
 	},
 	{
+		// Opened in the system browser by the desktop app to sign in with Google.
+		path: 'desktop-auth',
+		data: { meta: { title: 'Вхід у застосунок для комп’ютера', robots: PRIVATE } },
+		loadComponent: () =>
+			import('./pages/desktop-auth/desktop-auth.component').then(
+				(m) => m.DesktopAuthComponent,
+			),
+	},
+	{
 		path: 'connect',
 		data: { meta: { title: 'Підключення до агента', robots: PRIVATE } },
 		canActivate: [signedInGuard],
@@ -55,6 +64,14 @@ export const routes: Routes = [
 		canActivate: [signedInGuard, aiConnectedGuard],
 		loadComponent: () =>
 			import('./pages/session/session.component').then((m) => m.SessionComponent),
+	},
+	{
+		// The desktop app as an agent host: agents and local models on this computer.
+		path: 'computer',
+		data: { meta: { title: 'Агенти й моделі на цьому комп’ютері', robots: PRIVATE } },
+		canActivate: [signedInGuard],
+		loadComponent: () =>
+			import('./pages/computer/computer.component').then((m) => m.ComputerComponent),
 	},
 	{
 		path: 'profile',

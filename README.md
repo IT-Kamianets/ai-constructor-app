@@ -1,13 +1,15 @@
 # ai-constructor-app
 
 The **Agent App** starter of the [IT Kamianets AI Framework](https://ai.itkamianets.com) (AI ITKP):
-start here to build an app that drives an AI agent over its HTTP API.
+start here to build an app that drives AI agents over their HTTP API, on the web and on the desktop,
+where the app also installs and runs the agents and local models itself.
 
-> Status: **0.3.0**. Built on the full [ngx-default](https://github.com/IT-Kamianets/ngx-default)
+> Status: **0.4.0**. Built on the full [ngx-default](https://github.com/IT-Kamianets/ngx-default)
 > template with a prerendered landing page, Google sign-in, settings that follow the account, and the
 > chat from [`@wawjs/ai-ngx`](https://github.com/IT-Kamianets/ai-ngx), against the
-> [`ai-api-schema`](https://github.com/IT-Kamianets/ai-api-schema) 0.2 contract. Web only for now;
-> phone and desktop builds come later. See [AGENTS.md](AGENTS.md).
+> [`ai-api-schema`](https://github.com/IT-Kamianets/ai-api-schema) 0.2 contract. Web and desktop
+> (Electron, with [`@wawjs/ai-host`](https://github.com/IT-Kamianets/ai-host)); phone builds come later.
+> See [AGENTS.md](AGENTS.md).
 
 ## What the app does
 
@@ -23,7 +25,12 @@ The agent does the work and keeps the data; the app shows it.
 - **Session**: send a message and watch the turn stream in: reply text, tool calls, results, and an
   approval card for tools that change something (Deny, Always for this session, Approve). Stop cancels
   the turn.
-- **Profile**: the Google account and sign out, theme, language, and this device's agent connection.
+- **Profile and settings**: the Google account and sign out, theme, language, the agent to work with and
+  the model new sessions run on (the agent lists its models).
+- **This computer** (desktop app): install agents from the [catalog](https://ai.itkamianets.com/agents.json)
+  or any agent CLI from npm, run them, set their provider (Claude or Ollama, also Ollama on another
+  computer), API keys and autostart; install Ollama and download the models that fit the computer. The
+  agents run on this computer and answer only on it.
 
 ## Start
 
@@ -55,14 +62,18 @@ a key. A message with "note" asks for approval; "fail" makes the tool fail. Deve
 |---|---|
 | `npm start` | Dev server on http://localhost:4200. |
 | `npm run build` | Production build: prerendered pages, the browser shell, `sitemap.xml` and `robots.txt` in `dist/app/browser`. |
-| `npm test` | Unit tests: settings and saved addresses logic, translations (Vitest). |
+| `npm test` | Unit tests: settings, saved addresses and model choice logic, translations (Vitest). |
 | `npm run dev-agent` | The scripted development agent. |
+| `npm run electron:install` | Once: Electron and electron-builder in `electron/`. |
+| `npm run electron:dev` | The dev server in the desktop app, with live reload. |
+| `npm run electron:pack` | Desktop installers in `electron/dist` (`:win`, `:mac`, `:linux`). |
 
 ## Deploy
 
 Set your domain in `CNAME` and `siteUrl` in `src/data/company/company.json`; the deploy workflow then
 publishes to GitHub Pages on every push to `master`. Add the domain to Firebase Auth authorized domains
-and to your agent's CORS origins.
+and to your agent's CORS origins. Desktop installers are released from a `v*` tag by
+`.github/workflows/electron-release.yml`; installed apps update from the GitHub release.
 
 ## License
 
