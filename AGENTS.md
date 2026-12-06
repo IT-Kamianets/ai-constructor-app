@@ -5,7 +5,9 @@ repository for an app that drives agents over their HTTP API. Clone it under you
 from here. The app talks to agents only through the
 [`ai-api-schema`](https://github.com/IT-Kamianets/ai-api-schema) contract. In the desktop app (Electron)
 it is also the agents' host: [`@wawjs/ai-host`](https://github.com/IT-Kamianets/ai-host) installs agent
-CLIs from npm and runs them on this computer, and installs Ollama and its models. (The Agent Server
+CLIs from npm and runs them on this computer, and installs Ollama and its models. Served by a server host
+(`ai-host` `setup.sh` on Ubuntu), the web app manages the server the same way and connects the site's
+domain with its HTTPS certificate. (The Agent Server
 constructor is retired; this replaces it.)
 
 **The principle: all logic lives in the agent; the app only uses it through the agent API.** Projects,
@@ -19,10 +21,11 @@ pages**. Built on the full [ngx-default](https://github.com/IT-Kamianets/ngx-def
 landing, sign-in and not-found pages are prerendered with their SEO tags; every page behind the sign-in
 renders in the browser only (`RenderMode.Client`, served from `index.csr.html`) and is `noindex`.
 
-Status: 0.4.0, for `ai-api-schema` 0.2 (`@wawjs/ai-ngx` 0.1.2, `@wawjs/ai-client` 0.1.1,
-`@wawjs/ai-host` 0.1.3). Web and desktop (Electron, `electron/`); Capacitor Android and iOS come later.
-0.4.0: the agent and the model of new sessions are chosen in settings, and the desktop app hosts agents
-and local models (`/computer`).
+Status: 0.5.0, for `ai-api-schema` 0.2 (`@wawjs/ai-ngx` 0.1.2, `@wawjs/ai-client` 0.1.1,
+`@wawjs/ai-host` 0.2.0). Web and desktop (Electron, `electron/`); Capacitor Android and iOS come later.
+0.5.0: the web app on a server host (`/computer` as This server: host key sign-in, agents, the domain
+and its certificate). 0.4.0: the agent and the model of new sessions are chosen in settings, and the
+desktop app hosts agents and local models (`/computer`).
 
 ## Quick Reference
 
@@ -48,7 +51,7 @@ and local models (`/computer`).
 | `/desktop-auth` | Opened in the system browser by the desktop app: Google sign-in, then the tokens go back to the app's server on `127.0.0.1`. | browser, `noindex` | none |
 | `/projects` | `<ai-projects>`: the agent's projects and sessions (create, rename, delete, new session, move); new sessions run on the model chosen in settings. | browser | signed in, connected |
 | `/session/:id` | `<ai-chat>`: streamed replies, tool calls, approvals, Stop. | browser | signed in, connected |
-| `/computer` | Desktop app only (`HostService.available`): agents on this computer (install from the catalog or npm, start, stop, update, remove, provider, Ollama address, API keys, autostart, log) and Ollama (install, start, downloaded and recommended models, downloads with progress). The top bar links it in the desktop app. | browser | signed in |
+| `/computer` | The agent host (`HostService.available()`): agents (install from the catalog or npm, start, stop, update, remove, provider, Ollama address, API keys, autostart, log). Desktop app: this computer, plus Ollama (install, start, downloaded and recommended models, downloads with progress). Server host: This server, signed in with the host key, plus the Domain section (connect, change or remove the domain; the server checks it and gets the certificate). The top bar links it when the host is available. | browser | signed in, or on a server host |
 | `/profile` | Google account and sign out; theme and language (synced to the account); the agent to work with (agents this desktop app runs, or the current connection) and the model for new sessions (from the agent's `GET /v1/models`); "forget token". | browser | signed in |
 | `/404`, `**` | Not found. | prerendered, `noindex` | none |
 
@@ -56,8 +59,8 @@ and local models (`/computer`).
 
 | Path | Contents |
 |---|---|
-| `src/app/feature/auth/` | Firebase loading (`firebase.ts`), `AuthService` (Google sign-in; nothing during prerender), `signedInGuard`, `signedOutGuard`, `desktop-google-auth.ts` (sign-in for the desktop app). |
-| `src/app/feature/host/` | `HostService`: `@wawjs/ai-host` for the pages (agents, catalog, Ollama, downloads, busy and error signals); `available` is false in a browser. |
+| `src/app/feature/auth/` | Firebase loading (`firebase.ts`), `AuthService` (Google sign-in; nothing during prerender), `signedInGuard` (Google, or the host key on a server host), `hostPageGuard`, `signedOutGuard`, `desktop-google-auth.ts` (sign-in for the desktop app). |
+| `src/app/feature/host/` | `HostService`: `@wawjs/ai-host` for the pages (agents, catalog, Ollama, domain, downloads, busy and error signals): the `AiHost` plugin in the desktop app, `HostServerClient` on a server host (`detectServerHost()` at start, the key in `localStorage` `<appId>.hostKey`); `available()` is false in a plain browser. |
 | `src/app/feature/choice/` | `ChoiceService`: the agents to switch to, the agent's models and the chosen model (per agent address, this device); `choice.utils.ts` (tested). |
 | `electron/` | The desktop app on `@capawesome/capacitor-electron`: `main.ts` (window, Google sign-in in the system browser, auto-update), `capacitor.electron.config.ts` (window, CSP with `127.0.0.1`), `electron-builder.config.js` (installers, GitHub Releases). `capacitor sync` finds the `AiHost` plugin in the app's dependencies. |
 | `src/app/feature/settings/` | Theme and language per account: `settings.api.ts` (Firestore), `SettingsService` (applies the account's values, saves changes), `settings.utils.ts` (tested). |
@@ -92,6 +95,10 @@ and local models (`/computer`).
   agent internals. A missing feature goes into the agent or the packages first, then here.
 - Prerendered pages never touch Firebase, storage or the agent: `AuthService`, `SettingsService` and
   `SavedAgentsService` do nothing outside the browser.
+- **On a server host** the site is served by nginx with `ai-host serve`: agents answer at `/agents/<name>` on the
+  same origin (no CORS), and the host key signs in, because Google sign-in needs a domain Firebase knows.
+  The key is kept in this browser's `localStorage`. Over the plain-HTTP IP it travels unencrypted: test
+  only, then connect a domain.
 - In a browser the agent must allow the app's origin (`--cors` on the CLI starter, or
   `agent.serve({ corsOrigins: [...] })`).
 
@@ -167,6 +174,11 @@ check 375 px width (no horizontal scroll) and desktop.
   on prerendered pages.
 
 ## Deploying
+
+On your own server: `curl -fsSL https://raw.githubusercontent.com/IT-Kamianets/ai-host/master/server/setup.sh | sudo bash -s -- --app <owner>/<repo>`
+serves this app from its `gh-pages` branch on the server IP; then `/computer` installs agents and connects
+the domain. See the ai-host README (Server).
+
 
 `.github/workflows/deploy.yml` builds on every push to `master` and publishes `dist/app/browser` to the
 `gh-pages` branch once `CNAME` holds a real domain (it skips the `example.com` placeholder). It copies

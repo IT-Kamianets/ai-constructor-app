@@ -1,6 +1,6 @@
 {
 	"name": "ai-constructor-app",
-	"version": "0.4.2",
+	"version": "0.5.0",
 	"description": "The Agent App starter of the IT Kamianets AI Framework: an Angular app on the ngx-default template with a prerendered landing, Google sign-in, the agent chat from @wawjs/ai-ngx, and a desktop app (Electron) that installs and runs agents and local models with @wawjs/ai-host.",
 	"license": "MIT",
 	"private": true,
@@ -39,7 +39,7 @@
 		"@capacitor/core": "^9.1.0",
 		"@capawesome/capacitor-electron": "^0.2.3",
 		"@wawjs/ai-client": "^0.1.1",
-		"@wawjs/ai-host": "^0.1.3",
+		"@wawjs/ai-host": "^0.2.0",
 		"@wawjs/ai-ngx": "^0.1.2",
 		"@wawjs/ngx-core": "22.0.17",
 		"@wawjs/ngx-default": "22.0.5",
