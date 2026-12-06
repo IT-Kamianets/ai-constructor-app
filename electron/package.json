@@ -2,7 +2,7 @@
   "name": "agent-app-electron",
   "productName": "Agent App",
   "private": true,
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "The Agent App desktop app: the agent chat, and a host that installs and runs agents and local models.",
   "main": "build/main.js",
   "scripts": {
